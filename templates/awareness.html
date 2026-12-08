@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Security Awareness{% endblock %}
+{% block header_title %}Cybersecurity Awareness &amp; Architecture{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>How CyberShield Protects Your Data</h2>
+    <p>Core cryptographic concepts behind AES-256-GCM encryption, SHA-256 hashing, key management, and confidential file security.</p>
+  </div>
+</div>
+
+<!-- End-to-End Architecture Flow -->
+<article class="card" style="margin-bottom:22px;">
+  <h3 class="card-title">End-to-End Encryption &amp; Verification Workflow</h3>
+  <p class="card-subtitle">How confidentiality, authenticity, and file integrity work together in five steps.</p>
+
+  <div class="pipeline-steps">
+    <div class="pipeline-step">
+      <div class="step-num">1</div>
+      <strong style="font-size:0.9rem;">Upload &amp; Validate</strong>
+      <p style="font-size:0.8rem;color:var(--text-secondary);margin:6px 0 0;">Verify file extension, byte limits, and prevent path traversal.</p>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">2</div>
+      <strong style="font-size:0.9rem;">Pre-Encrypt SHA-256</strong>
+      <p style="font-size:0.8rem;color:var(--text-secondary);margin:6px 0 0;">Compute cryptographic fingerprint of the original plaintext.</p>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">3</div>
+      <strong style="font-size:0.9rem;">CSPRNG Key + AES-256-GCM</strong>
+      <p style="font-size:0.8rem;color:var(--text-secondary);margin:6px 0 0;">Generate 256-bit key &amp; 96-bit nonce; encrypt with 128-bit GCM tag.</p>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">4</div>
+      <strong style="font-size:0.9rem;">Authenticate &amp; Decrypt</strong>
+      <p style="font-size:0.8rem;color:var(--text-secondary);margin:6px 0 0;">Reject wrong keys or tampered bytes instantly before decryption.</p>
+    </div>
+    <div class="pipeline-step">
+      <div class="step-num">5</div>
+      <strong style="font-size:0.9rem;">Post-Decrypt Verify</strong>
+      <p style="font-size:0.8rem;color:var(--text-secondary);margin:6px 0 0;">Recompute SHA-256 and match against original digest.</p>
+    </div>
+  </div>
+</article>
+
+<!-- 5 Core Security Awareness Topics -->
+<div class="awareness-grid">
+  <article class="card">
+    <h3 class="card-title"><span class="badge badge-blue">AES-256-GCM</span> Authenticated Encryption</h3>
+    <p style="color:var(--text-secondary);font-size:0.92rem;">
+      The <strong>Advanced Encryption Standard (AES)</strong> with a 256-bit key provides 2<sup>256</sup> possible keys—making brute-force attacks computationally infeasible.
+    </p>
+    <p style="color:var(--text-secondary);font-size:0.92rem;margin-bottom:0;">
+      <strong>Galois/Counter Mode (GCM)</strong> upgrades confidentiality into <em>Authenticated Encryption with Associated Data (AEAD)</em>: alongside ciphering data with a unique 96-bit nonce, it creates a 128-bit authentication tag so any tampering or wrong key is detected immediately.
+    </p>
+  </article>
+
+  <article class="card">
+    <h3 class="card-title"><span class="badge badge-green">SHA-256</span> Cryptographic Hashing</h3>
+    <p style="color:var(--text-secondary);font-size:0.92rem;">
+      <strong>SHA-256</strong> converts any file of arbitrary size into a fixed 256-bit (64 hexadecimal character) digest. It is one-way (preimage resistant) and collision-resistant.
+    </p>
+    <p style="color:var(--text-secondary);font-size:0.92rem;margin-bottom:0;">
+      Because of the <strong>avalanche effect</strong>, modifying even a single bit in a multi-megabyte document completely scrambles roughly 50% of the output bits.
+    </p>
+  </article>
+
+  <article class="card">
+    <h3 class="card-title"><span class="badge badge-green">INTEGRITY</span> Why File Integrity Matters</h3>
+    <p style="color:var(--text-secondary);font-size:0.92rem;">
+      Encryption hides content from eavesdroppers, but without integrity checks an attacker could flip ciphertext bits or swap files in storage.
+    </p>
+    <p style="color:var(--text-secondary);font-size:0.92rem;margin-bottom:0;">
+      CyberShield combines two layers of defense: <strong>AES-GCM authentication tags</strong> block unauthorized modifications before decryption, and <strong>pre/post SHA-256 comparison</strong> proves the restored file is byte-for-byte identical to the original.
+    </p>
+  </article>
+
+  <article class="card">
+    <h3 class="card-title"><span class="badge badge-amber">KEYS</span> Cryptographic Key Hygiene</h3>
+    <p style="color:var(--text-secondary);font-size:0.92rem;">
+      A cipher is only as strong as its key randomness and storage. CyberShield creates fresh 256-bit keys using the OS <strong>Cryptographically Secure Pseudo-Random Number Generator (CSPRNG)</strong>.
+    </p>
+    <p style="color:var(--text-secondary);font-size:0.92rem;margin-bottom:0;">
+      <strong>Separation of duty:</strong> Keys are never saved in SQLite or application logs. Store keys in a password manager or encrypted vault separate from your <code>.enc</code> files.
+    </p>
+  </article>
+</div>
+
+<article class="card" style="margin-bottom:22px;">
+  <h3 class="card-title"><span class="badge badge-blue">DATA PROTECTION</span> Importance of Protecting Confidential Files</h3>
+  <p style="color:var(--text-secondary);font-size:0.92rem;">
+    Academic records, financial statements, medical reports, source code, and identity documents face constant threats from unauthorized device access, cloud misconfigurations, and interception in transit.
+    Encrypting files <strong>before</strong> sharing or archiving ensures that even if storage media is breached or stolen, attackers obtain only mathematically unreadable ciphertext without the decryption key.
+  </p>
+  <ul style="margin:0;padding-left:20px;color:var(--text-secondary);font-size:0.9rem;display:grid;gap:6px;">
+    <li><strong>Defense-in-Depth:</strong> Combine strong account authentication (salted scrypt hashing) with per-file AES-256-GCM encryption.</li>
+    <li><strong>Zero Lingering Plaintext:</strong> Delete temporary server files immediately after cryptographic processing completes.</li>
+    <li><strong>Least Information Disclosure:</strong> Never expose stack traces, keys, or file internals in error messages or logs.</li>
+  </ul>
+</article>
+
+<!-- Live Interactive SHA-256 Avalanche Effect Demo -->
+<article class="card">
+  <h3 class="card-title">Interactive Demo: SHA-256 Avalanche Effect</h3>
+  <p class="card-subtitle">Type or change even one character below to observe how the 256-bit SHA-256 digest changes completely in real time.</p>
+
+  <div class="form-group">
+    <label class="form-label" for="avalanche-demo-input">Sample Input Text</label>
+    <input type="text" id="avalanche-demo-input" class="input-control" value="CyberShield Confidential Report v1" />
+  </div>
+  <div class="form-group" style="margin-bottom:0;">
+    <label class="form-label">Live Computed SHA-256 Digest (64 Hex Characters)</label>
+    <div class="crypto-box verified-highlight">
+      <span id="avalanche-demo-output">Computing...</span>
+    </div>
+  </div>
+</article>
+{% endblock %}

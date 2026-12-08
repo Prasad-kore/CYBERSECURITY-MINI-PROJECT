@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account | CYBERSHIELD</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="auth-page">
+  <div class="auth-container">
+    <div class="auth-aside">
+      <div>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:26px;">
+          <div class="brand-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><path d="M9 12l2 2 4-4"></path></svg>
+          </div>
+          <div>
+            <div class="brand-title">CYBERSHIELD</div>
+            <div class="brand-sub">Zero-Knowledge Architecture</div>
+          </div>
+        </div>
+
+        <h2 style="font-size:1.7rem;line-height:1.25;margin:0 0 12px;">Create Your Secure Operator Profile</h2>
+        <p style="color:var(--text-secondary);font-size:0.93rem;margin:0;">
+          Passwords are protected with salted cryptographic hashing. Your encryption keys stay strictly in your control.
+        </p>
+
+        <ul class="feature-list">
+          <li>
+            <span class="feature-check">✓</span>
+            <span>Salted scrypt password protection in SQLite</span>
+          </li>
+          <li>
+            <span class="feature-check">✓</span>
+            <span>Per-user isolated audit log &amp; statistics</span>
+          </li>
+          <li>
+            <span class="feature-check">✓</span>
+            <span>Instant temporary file cleanup after processing</span>
+          </li>
+        </ul>
+      </div>
+
+      <div style="margin-top:28px;font-size:0.78rem;color:var(--text-muted);font-family:var(--font-mono);">
+        PASSWORD POLICY: 8+ CHARS • UPPER • LOWER • DIGIT
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <h2 style="margin:0 0 6px;font-size:1.45rem;">Register Account</h2>
+      <p style="margin:0 0 20px;color:var(--text-secondary);font-size:0.9rem;">Initialize your CyberShield workspace.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert alert-{{ 'error' if category == 'error' else 'success' if category == 'success' else 'warning' }}">
+              {{ msg }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" action="{{ url_for('register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
+        <div class="form-group">
+          <label class="form-label" for="reg-username">Username</label>
+          <input class="input-control" id="reg-username" name="username" type="text" required minlength="3" maxlength="32" pattern="[A-Za-z0-9_-]{3,32}" placeholder="e.g. cyber_operator" />
+          <div class="form-hint">3–32 characters: letters, numbers, underscores, hyphens.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-email">Email Address</label>
+          <input class="input-control" id="reg-email" name="email" type="email" required placeholder="operator@example.com" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-password">Password</label>
+          <div class="input-with-action">
+            <input class="input-control" id="reg-password" name="password" type="password" required minlength="8" placeholder="Minimum 8 characters" />
+            <button type="button" class="input-eye-btn" data-toggle-password="reg-password" aria-label="Show password">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            </button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="form-hint" id="strength-text">Include uppercase, lowercase, and a number.</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="reg-confirm">Confirm Password</label>
+          <input class="input-control" id="reg-confirm" name="confirm_password" type="password" required minlength="8" placeholder="Re-enter password" />
+        </div>
+
+        <button type="submit" class="btn btn-success" style="width:100%;padding:12px;">
+          Create Secure Account
+        </button>
+      </form>
+
+      <p style="margin-top:20px;text-align:center;font-size:0.9rem;color:var(--text-secondary);">
+        Already registered? <a href="{{ url_for('login') }}">Sign in instead</a>
+      </p>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

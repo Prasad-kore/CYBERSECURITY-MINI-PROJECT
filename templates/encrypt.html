@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Encrypt File{% endblock %}
+{% block header_title %}AES-256-GCM File Encryption{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Encrypt Confidential File</h2>
+    <p>Upload a document to compute its pre-encryption SHA-256 digest and lock it using a fresh random 256-bit AES-GCM key.</p>
+  </div>
+</div>
+
+<div class="two-col-grid">
+  <!-- Upload Form Card -->
+  <article class="card">
+    <h3 class="card-title">1. Upload File for Encryption</h3>
+    <p class="card-subtitle">Maximum size: {{ max_file_mb }} MB. Temporary uploads are purged automatically after encryption.</p>
+
+    <div id="encrypt-error-box" class="alert alert-error hidden"></div>
+
+    <form id="encrypt-form">
+      <div class="dropzone" id="encrypt-dropzone">
+        <input type="file" id="encrypt-file-input" class="hidden" />
+        <div class="dropzone-icon">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+        </div>
+        <div class="dropzone-title">Drag &amp; drop a confidential file here</div>
+        <div class="dropzone-sub">or click to browse from your computer</div>
+      </div>
+
+      <div id="encrypt-preview" class="file-preview-pill hidden">
+        <div class="file-preview-info">
+          <span class="badge badge-green">READY</span>
+          <div>
+            <div id="encrypt-file-name" class="file-preview-name"></div>
+            <div id="encrypt-file-size" class="file-preview-size"></div>
+          </div>
+        </div>
+        <button type="button" id="encrypt-clear-file" class="btn btn-outline btn-sm">Remove</button>
+      </div>
+
+      <div style="margin-top:18px;display:flex;gap:12px;align-items:center;">
+        <button type="submit" id="encrypt-submit-btn" class="btn btn-primary" style="flex:1;padding:12px;">
+          Encrypt File Now
+        </button>
+      </div>
+
+      <div class="form-hint" style="margin-top:14px;">
+        <strong>Permitted types:</strong> PDF, TXT, DOCX, XLSX, PPTX, CSV, JSON, PNG, JPG, ZIP, code files, and other non-executable formats.
+      </div>
+    </form>
+  </article>
+
+  <!-- Encryption Result & One-Time Key Card -->
+  <article class="card">
+    <h3 class="card-title">2. Cryptographic Receipt &amp; Key</h3>
+    <p class="card-subtitle">Your 256-bit key and encrypted <code>.enc</code> package appear here immediately after encryption.</p>
+
+    <div id="encrypt-result-card" class="hidden">
+      <div class="alert alert-warning">
+        <div>
+          <strong>SAVE YOUR DECRYPTION KEY NOW:</strong> CyberShield never stores keys in SQLite or logs. If you lose this key, the file cannot be recovered.
+        </div>
+      </div>
+
+      <div id="encrypt-meta-summary" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;font-size:0.9rem;"></div>
+
+      <div class="form-group">
+        <label class="form-label">256-Bit Random Encryption Key (64 Hex Characters)</label>
+        <div class="crypto-box key-highlight">
+          <span id="encrypt-key-display"></span>
+          <div style="display:flex;gap:6px;flex-shrink:0;">
+            <button type="button" id="toggle-generated-key" class="btn btn-outline btn-sm">Reveal Key</button>
+            <button type="button" id="copy-generated-key" class="btn btn-outline btn-sm">Copy</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Pre-Encryption SHA-256 Hash</label>
+        <div class="crypto-box">
+          <span id="encrypt-hash-display"></span>
+          <button type="button" id="copy-pre-hash" class="btn btn-outline btn-sm">Copy</button>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;">
+        <a id="download-encrypted-btn" href="#" class="btn btn-success" style="flex:1;">
+          Download Encrypted File (.enc)
+        </a>
+        <button type="button" id="save-key-file-btn" class="btn btn-outline">
+          Save Key Backup (.txt)
+        </button>
+      </div>
+    </div>
+
+    <div class="alert alert-info" style="margin-top:14px;margin-bottom:0;">
+      <div>
+        <strong>How it works:</strong> CyberShield computes the SHA-256 fingerprint of your original file, embeds it inside an authenticated envelope, generates a random 256-bit key + 96-bit nonce, and encrypts everything using AES-256-GCM.
+      </div>
+    </div>
+  </article>
+</div>
+{% endblock %}

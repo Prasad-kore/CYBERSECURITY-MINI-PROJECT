@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Error {{ code }} | CYBERSHIELD</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body class="auth-page">
+  <div class="card" style="max-width:480px;width:100%;text-align:center;padding:36px 28px;">
+    <div class="badge badge-red" style="margin-bottom:14px;">HTTP {{ code }}</div>
+    <h2 style="margin:0 0 10px;">Security Notice</h2>
+    <p style="color:var(--text-secondary);margin:0 0 22px;">{{ message }}</p>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Return to Dashboard</a>
+  </div>
+</body>
+</html>

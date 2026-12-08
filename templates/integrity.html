@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Integrity Verification{% endblock %}
+{% block header_title %}SHA-256 File Integrity Verification{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Cryptographic File Integrity Check</h2>
+    <p>Generate SHA-256 fingerprints, verify a file against a known digest, or compare an original and decrypted file byte-for-byte.</p>
+  </div>
+</div>
+
+<div class="two-col-grid">
+  <article class="card">
+    <div class="tab-bar">
+      <button type="button" class="tab-btn active" data-integrity-tab="hash">Verify / Compute Hash</button>
+      <button type="button" class="tab-btn" data-integrity-tab="compare">Compare Two Files</button>
+    </div>
+
+    <div id="integrity-error-box" class="alert alert-error hidden"></div>
+
+    <form id="integrity-form">
+      <div class="form-group">
+        <label class="form-label">Primary File</label>
+        <div class="dropzone" id="integrity-dropzone-a">
+          <input type="file" id="integrity-file-a" class="hidden" />
+          <div class="dropzone-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 12l2 2 4-4"></path><circle cx="12" cy="12" r="9"></circle></svg>
+          </div>
+          <div class="dropzone-title">Drag &amp; drop file to hash or verify</div>
+          <div class="dropzone-sub">or click to browse</div>
+        </div>
+        <div id="integrity-preview-a" class="file-preview-pill hidden">
+          <div class="file-preview-info">
+            <span class="badge badge-blue">FILE A</span>
+            <div>
+              <div id="integrity-name-a" class="file-preview-name"></div>
+              <div id="integrity-size-a" class="file-preview-size"></div>
+            </div>
+          </div>
+          <button type="button" id="integrity-clear-a" class="btn btn-outline btn-sm">Remove</button>
+        </div>
+      </div>
+
+      <div class="form-group" id="integrity-hash-group">
+        <label class="form-label" for="integrity-expected-hash">Expected SHA-256 Hash (Optional)</label>
+        <input type="text" id="integrity-expected-hash" class="input-control mono" placeholder="Paste 64-character SHA-256 digest (leave blank to compute)" autocomplete="off" />
+      </div>
+
+      <div class="form-group hidden" id="integrity-compare-group">
+        <label class="form-label">Second File to Compare</label>
+        <div class="dropzone" id="integrity-dropzone-b">
+          <input type="file" id="integrity-file-b" class="hidden" />
+          <div class="dropzone-title">Drop second file (e.g., decrypted copy)</div>
+          <div class="dropzone-sub">Click or drag to compare SHA-256 digests</div>
+        </div>
+        <div id="integrity-preview-b" class="file-preview-pill hidden">
+          <div class="file-preview-info">
+            <span class="badge badge-green">FILE B</span>
+            <div>
+              <div id="integrity-name-b" class="file-preview-name"></div>
+              <div id="integrity-size-b" class="file-preview-size"></div>
+            </div>
+          </div>
+          <button type="button" id="integrity-clear-b" class="btn btn-outline btn-sm">Remove</button>
+        </div>
+      </div>
+
+      <button type="submit" id="integrity-submit-btn" class="btn btn-primary" style="width:100%;padding:12px;">
+        Run SHA-256 Integrity Check
+      </button>
+    </form>
+  </article>
+
+  <article class="card">
+    <h3 class="card-title">Verification Output</h3>
+    <p class="card-subtitle">Constant-time digest comparison detects even a single bit difference.</p>
+
+    <div id="integrity-result-card" class="hidden">
+      <div id="integrity-status-banner" class="alert alert-success"></div>
+      <div id="integrity-hashes-output"></div>
+    </div>
+
+    <div class="alert alert-info" style="margin-top:14px;margin-bottom:0;">
+      <div>
+        <strong>Why SHA-256?</strong> SHA-256 maps any file to a unique 256-bit fingerprint. Changing even a single character or byte completely alters the resulting hash (avalanche effect).
+      </div>
+    </div>
+  </article>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Activity History{% endblock %}
+{% block header_title %}Security Activity History{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Cryptographic Audit Log</h2>
+    <p>Searchable record of your encryption, decryption, and SHA-256 verification events.</p>
+  </div>
+</div>
+
+<div class="alert alert-info">
+  <strong>Privacy Guarantee:</strong> Activity history stores only filenames, operation types, timestamps, status, and SHA-256 fingerprints. Encryption keys and file contents are never persisted.
+</div>
+
+<article class="card">
+  <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;align-items:center;">
+    <input type="text" id="history-search" class="input-control" style="max-width:280px;" placeholder="Search by filename..." />
+
+    <select id="history-op-filter" class="select-control" style="max-width:190px;">
+      <option value="">All Operations</option>
+      <option value="ENCRYPT">ENCRYPT</option>
+      <option value="DECRYPT">DECRYPT</option>
+      <option value="INTEGRITY_CHECK">INTEGRITY_CHECK</option>
+    </select>
+
+    <select id="history-status-filter" class="select-control" style="max-width:170px;">
+      <option value="">All Statuses</option>
+      <option value="SUCCESS">SUCCESS</option>
+      <option value="FAILED">FAILED</option>
+    </select>
+
+    <button type="button" id="history-refresh-btn" class="btn btn-outline">Refresh</button>
+  </div>
+
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Filename</th>
+          <th>Operation</th>
+          <th>Status</th>
+          <th>Integrity</th>
+          <th>Size</th>
+          <th>SHA-256 Digest</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody id="history-table-body">
+        {% if activities %}
+          {% for item in activities %}
+          <tr>
+            <td><strong>{{ item.filename }}</strong></td>
+            <td>
+              {% if item.operation_type == 'ENCRYPT' %}
+                <span class="badge badge-blue">ENCRYPT</span>
+              {% elif item.operation_type == 'DECRYPT' %}
+                <span class="badge badge-green">DECRYPT</span>
+              {% else %}
+                <span class="badge badge-amber">INTEGRITY</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="badge {{ 'badge-green' if item.status == 'SUCCESS' else 'badge-red' }}">{{ item.status }}</span>
+            </td>
+            <td>
+              {% if item.integrity_status == 'VERIFIED' %}
+                <span class="badge badge-green">VERIFIED</span>
+              {% elif item.integrity_status == 'FAILED' %}
+                <span class="badge badge-red">FAILED</span>
+              {% elif item.integrity_status == 'RECORDED' %}
+                <span class="badge badge-blue">RECORDED</span>
+              {% else %}
+                <span class="badge badge-muted">N/A</span>
+              {% endif %}
+            </td>
+            <td class="mono" style="font-size:0.8rem;">{{ item.file_size | format_bytes }}</td>
+            <td>
+              {% if item.sha256_hash %}
+                <span class="hash-chip" title="{{ item.sha256_hash }}">{{ item.sha256_hash[:14] }}...</span>
+              {% else %}
+                <span style="color:var(--text-muted);">—</span>
+              {% endif %}
+            </td>
+            <td style="color:var(--text-secondary);font-size:0.82rem;">{{ item.created_at | format_dt }}</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr>
+            <td colspan="7" style="text-align:center;color:var(--text-muted);padding:34px;">
+              No activity logs recorded yet.
+            </td>
+          </tr>
+        {% endif %}
+      </tbody>
+    </table>
+  </div>
+</article>
+{% endblock %}

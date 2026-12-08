@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.db
+instance/
+uploads/*
+!uploads/.gitkeep
+encrypted_files/*
+!encrypted_files/.gitkeep
+.env
+venv/
+.venv/

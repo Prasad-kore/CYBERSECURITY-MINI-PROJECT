@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Decrypt File{% endblock %}
+{% block header_title %}AES-256-GCM File Decryption{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Decrypt &amp; Verify File Integrity</h2>
+    <p>Upload a CyberShield <code>.enc</code> file and provide the matching 256-bit key to verify its GCM authentication tag and restore the original file.</p>
+  </div>
+</div>
+
+<div class="two-col-grid">
+  <!-- Decrypt Form -->
+  <article class="card">
+    <h3 class="card-title">1. Provide Encrypted Package &amp; Key</h3>
+    <p class="card-subtitle">Any incorrect key or single-bit modification in the file triggers immediate tag verification rejection.</p>
+
+    <div id="decrypt-error-box" class="alert alert-error hidden"></div>
+
+    <form id="decrypt-form">
+      <div class="form-group">
+        <div class="dropzone" id="decrypt-dropzone">
+          <input type="file" id="decrypt-file-input" accept=".enc" class="hidden" />
+          <div class="dropzone-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"></rect><path d="M7 11V7a5 5 0 0 1 9.9-1"></path></svg>
+          </div>
+          <div class="dropzone-title">Drag &amp; drop an encrypted (.enc) file</div>
+          <div class="dropzone-sub">or click to choose from disk</div>
+        </div>
+
+        <div id="decrypt-preview" class="file-preview-pill hidden">
+          <div class="file-preview-info">
+            <span class="badge badge-blue">.ENC</span>
+            <div>
+              <div id="decrypt-file-name" class="file-preview-name"></div>
+              <div id="decrypt-file-size" class="file-preview-size"></div>
+            </div>
+          </div>
+          <button type="button" id="decrypt-clear-file" class="btn btn-outline btn-sm">Remove</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="decrypt-key-input">256-Bit Decryption Key (64 Hex Characters)</label>
+        <div class="input-with-action">
+          <input type="password" id="decrypt-key-input" class="input-control mono" placeholder="Paste 64-character hex AES-256 key" autocomplete="off" />
+          <button type="button" class="input-eye-btn" data-toggle-password="decrypt-key-input" aria-label="Show or hide key">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="decrypt-expected-hash">Optional External SHA-256 Hash (Double Verification)</label>
+        <input type="text" id="decrypt-expected-hash" class="input-control mono" placeholder="Optional: paste pre-encryption SHA-256 to cross-check" autocomplete="off" />
+        <div class="form-hint">CyberShield automatically verifies the authenticated embedded SHA-256; providing one here adds an extra check.</div>
+      </div>
+
+      <button type="submit" id="decrypt-submit-btn" class="btn btn-primary" style="width:100%;padding:12px;">
+        Verify Tag &amp; Decrypt File
+      </button>
+    </form>
+  </article>
+
+  <!-- Decryption & Integrity Verification Report -->
+  <article class="card">
+    <h3 class="card-title">2. Authentication &amp; Integrity Report</h3>
+    <p class="card-subtitle">Displays GCM tag verification and pre/post SHA-256 hash comparison after decryption.</p>
+
+    <div id="decrypt-result-card" class="hidden">
+      <div id="decrypt-integrity-banner" class="alert alert-success"></div>
+
+      <div id="decrypt-meta-summary" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;font-size:0.9rem;"></div>
+
+      <div class="form-group">
+        <label class="form-label">Pre-Encryption SHA-256 Hash</label>
+        <div class="crypto-box">
+          <span id="decrypt-pre-hash"></span>
+          <button type="button" data-copy-target="decrypt-pre-hash" class="btn btn-outline btn-sm">Copy</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Post-Decryption SHA-256 Hash</label>
+        <div class="crypto-box verified-highlight">
+          <span id="decrypt-post-hash"></span>
+          <button type="button" data-copy-target="decrypt-post-hash" class="btn btn-outline btn-sm">Copy</button>
+        </div>
+      </div>
+
+      <a id="download-decrypted-btn" href="#" class="btn btn-success" style="width:100%;margin-top:10px;">
+        Download Original Decrypted File
+      </a>
+    </div>
+
+    <div class="alert alert-info" style="margin-top:14px;margin-bottom:0;">
+      <div>
+        <strong>Tamper Protection:</strong> AES-256-GCM authenticates the file header, nonce, and ciphertext together using a 128-bit tag before releasing any plaintext bytes.
+      </div>
+    </div>
+  </article>
+</div>
+{% endblock %}
